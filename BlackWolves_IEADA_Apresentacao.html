@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BlackWolves.AI — Apresentação IEADA Tiradentes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ═══════════════════════════════════════════════a
+       DESIGN TOKENS
+    ═══════════════════════════════════════════════ */
+    :root {
+      --cyan: #85E1ED;
+      --navy: #122246;
+      --blue: #006DA3;
+      --electric: #002AD1;
+      --black: #000000;
+
+      --bg: #020508;
+      --bg-1: #080d14;
+      --bg-2: #0d1520;
+      --bg-3: #111c2a;
+      --surface: rgba(13, 21, 32, .85);
+      --glass: rgba(255, 255, 255, .03);
+
+      --text: #f0f4f8;
+      --text-2: #8da4be;
+      --text-3: #4d6277;
+      --border: rgba(133, 225, 237, .08);
+      --border-bright: rgba(133, 225, 237, .22);
+
+      --shadow-glow: 0 0 60px rgba(133, 225, 237, .12);
+      --shadow-card: 0 8px 40px rgba(0, 0, 0, .6);
+
+      --radius: 16px;
+      --radius-sm: 10px;
+      --ease: cubic-bezier(.25, .46, .45, .94);
+      --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESET & BASE
+    ═══════════════════════════════════════════════ */
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      cursor: default;
+    }
+
+    /* ═══════════════════════════════════════════════
+       CANVAS BACKGROUND (noise + grid)
+    ═══════════════════════════════════════════════ */
+    #bg-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(133, 225, 237, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(133, 225, 237, .025) 1px, transparent 1px);
+      background-size: 72px 72px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDES ENGINE
+    ═══════════════════════════════════════════════ */
+    .deck {
+      position: relative;
+      z-index: 10;
+      width: 100vw;
+      height: 100vh;
+      overflow: visible;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 30px 5vw 160px;
+      opacity: 0;
+      pointer-events: none;
+      will-change: opacity, transform;
+      transition: opacity .7s var(--ease), transform .7s var(--ease);
+      transform: translateY(28px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .slide.entering {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    .slide.leaving {
+      opacity: 0;
+      transform: translateY(-28px);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100%;
+    }
+
+    /* ═══════════════════════════════════════════════
+       AMBIENT ORBS
+    ═══════════════════════════════════════════════ */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 2;
+      filter: blur(120px);
+      animation: orbPulse 8s ease-in-out infinite;
+    }
+
+    .orb-a {
+      width: 600px;
+      height: 600px;
+      top: -200px;
+      left: -150px;
+      background: radial-gradient(circle, rgba(0, 109, 163, .12) 0%, transparent 70%);
+      animation-delay: 0s;
+    }
+
+    .orb-b {
+      width: 500px;
+      height: 500px;
+      bottom: -200px;
+      right: -100px;
+      background: radial-gradient(circle, rgba(133, 225, 237, .07) 0%, transparent 70%);
+      animation-delay: 3s;
+    }
+
+    .orb-c {
+      width: 400px;
+      height: 400px;
+      top: 30%;
+      left: 60%;
+      background: radial-gradient(circle, rgba(0, 42, 209, .06) 0%, transparent 70%);
+      animation-delay: 5s;
+    }
+
+    @keyframes orbPulse {
+
+      0%,
+      100% {
+        opacity: .6;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.08);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       TYPOGRAPHY
+    ═══════════════════════════════════════════════ */
+    .display {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.6rem, 5.5vw, 5.2rem);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -.03em;
+      background: linear-gradient(130deg, var(--cyan) 0%, #d0f0ff 45%, var(--text) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .heading {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.8rem, 3.2vw, 3rem);
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+
+    .heading-sm {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(1.2rem, 2vw, 1.7rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -.01em;
+    }
+
+    .body {
+      font-size: clamp(.95rem, 1.15vw, 1.1rem);
+      line-height: 1.7;
+      color: var(--text-2);
+    }
+
+    .label {
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    /* ═══════════════════════════════════════════════
+       PILL / BADGE
+    ═══════════════════════════════════════════════ */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      background: rgba(133, 225, 237, .06);
+      border: 1px solid var(--border-bright);
+      border-radius: 50px;
+      font-size: .78rem;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--cyan);
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: .3;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       DIVIDER LINE
+    ═══════════════════════════════════════════════ */
+    .divider {
+      width: 48px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cyan), transparent);
+      border-radius: 2px;
+      margin: 18px 0;
+    }
+
+    /* ═══════════════════════════════════════════════
+       BUTTONS
+    ═══════════════════════════════════════════════ */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 30px;
+      font-family: 'Inter', sans-serif;
+      font-size: .9rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      white-space: nowrap;
+      position: relative;
+      overflow: hidden;
+      transition: transform .25s var(--ease-spring), box-shadow .25s ease;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0);
+      transition: background .2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+    }
+
+    .btn:active {
+      transform: translateY(0) scale(.97);
+    }
+
+    .btn:hover::after {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--cyan) 0%, #4ac8e0 100%);
+      color: var(--black);
+      box-shadow: 0 4px 24px rgba(133, 225, 237, .2);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 40px rgba(133, 225, 237, .35);
+    }
+
+    .btn-ghost {
+      background: var(--glass);
+      border: 1px solid var(--border-bright);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 30px rgba(133, 225, 237, .1);
+    }
+
+    /* ═══════════════════════════════════════════════
+       GLASS CARD
+    ═══════════════════════════════════════════════ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: border-color .3s ease, transform .35s var(--ease), box-shadow .35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(133, 225, 237, .04), transparent 60%);
+      opacity: 0;
+      transition: opacity .3s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-5px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .5), 0 0 40px rgba(133, 225, 237, .07);
+    }
+
+    .card:hover::before {
+      opacity: 1;
+    }
+
+    /* ═══════════════════════════════════════════════
+       ICON BOX
+    ═══════════════════════════════════════════════ */
+    .icon-box {
+      width: 52px;
+      height: 52px;
+      background: rgba(133, 225, 237, .08);
+      border: 1px solid rgba(133, 225, 237, .18);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      transition: background .3s, box-shadow .3s;
+    }
+
+    .card:hover .icon-box {
+      background: rgba(133, 225, 237, .14);
+      box-shadow: 0 0 24px rgba(133, 225, 237, .15);
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE-SPECIFIC: HERO
+    ═══════════════════════════════════════════════ */
+    #hero .slide-inner {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-logos {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 36px;
+      margin-bottom: 44px;
+      animation: heroLogosIn 1.2s var(--ease) .1s both;
+    }
+
+    @keyframes heroLogosIn {
+      from {
+        opacity: 0;
+        transform: scale(.88) translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .hero-logo {
+      height: 72px;
+      filter: drop-shadow(0 0 40px rgba(0, 0, 0, 1)) drop-shadow(0 0 20px rgba(0, 0, 0, 1)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.95)) drop-shadow(0 8px 32px rgba(133, 225, 237, .2));
+      animation: logoFloat 5s ease-in-out infinite;
+    }
+
+    .hero-logo:nth-child(2) {
+      animation-delay: 1.2s;
+    }
+
+    .logo-sep {
+      width: 1px;
+      height: 60px;
+      background: linear-gradient(to bottom, transparent, var(--border-bright), transparent);
+    }
+
+    @keyframes logoFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    .hero-eyebrow {
+      animation: fadeUp .8s var(--ease) .45s both;
+    }
+
+    .hero-title {
+      margin-bottom: 20px;
+      animation: fadeUp .8s var(--ease) .6s both;
+    }
+
+    .hero-body {
+      max-width: 640px;
+      margin: 0 auto 36px;
+      animation: fadeUp .8s var(--ease) .75s both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .8s var(--ease) .9s both;
+    }
+
+    .hero-meta {
+      margin-top: 56px;
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+      animation: fadeUp .8s var(--ease) 1.05s both;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .meta-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .meta-label {
+      font-size: .8rem;
+      color: var(--text-3);
+      font-weight: 500;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: PROBLEM
+    ═══════════════════════════════════════════════ */
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 56px;
+      align-items: start;
+    }
+
+    .big-stat {
+      padding: 24px;
+      background: linear-gradient(135deg, rgba(133, 225, 237, .06), transparent);
+      border: 1px solid var(--border-bright);
+      border-radius: 20px;
+      margin-bottom: 32px;
+      max-width: 400px;
+    }
+
+    .big-stat-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 800;
+      line-height: 1;
+      background: linear-gradient(135deg, var(--cyan), #4ac8e0);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .big-stat-lbl {
+      font-size: 0.85rem;
+      color: var(--text-2);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .issue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .issue-item {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      background: rgba(255, 80, 80, .04);
+      border: 1px solid rgba(255, 80, 80, .12);
+      border-radius: 12px;
+      transition: all .3s ease;
+    }
+
+    .issue-item:hover {
+      background: rgba(255, 80, 80, .08);
+      border-color: rgba(255, 80, 80, .2);
+      transform: translateX(6px);
+    }
+
+    .issue-icon {
+      color: #ff7070;
+      font-size: 1.1rem;
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .issue-title {
+      font-weight: 700;
+      font-size: .95rem;
+      margin-bottom: 2px;
+    }
+
+    .issue-desc {
+      font-size: .85rem;
+      color: var(--text-2);
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: SOLUTION
+    ═══════════════════════════════════════════════ */
+    .solution-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .flow-diagram {
+      display: flex;
+      align-items: stretch;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 48px;
+      margin-top: 20px;
+      padding-top: 30px;
+      padding-bottom: 30px;
+      overflow-x: auto;
+      overflow-y: visible;
+    }
+
+    .flow-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 28px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      min-width: 130px;
+      text-align: center;
+      position: relative;
+      transition: all .35s ease;
+      flex: 1;
+      max-width: 160px;
+    }
+
+    .flow-node:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .4), 0 0 28px rgba(133, 225, 237, .08);
+    }
+
+    .flow-node-icon {
+      font-size: 1.8rem;
+      color: var(--cyan);
+    }
+
+    .flow-node-label {
+      font-size: .85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .flow-node-sub {
+      font-size: .75rem;
+      color: var(--text-3);
+    }
+
+    .flow-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      flex-shrink: 0;
+    }
+
+    .flow-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(133, 225, 237, .2), rgba(133, 225, 237, .5), rgba(133, 225, 237, .2));
+      position: relative;
+    }
+
+    .flow-line::after {
+      content: '';
+      position: absolute;
+      right: -5px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 5px solid transparent;
+      border-left: 7px solid rgba(133, 225, 237, .5);
+    }
+
+    .solution-highlight {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .sh-item {
+      padding: 20px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      transition: all .3s ease;
+    }
+
+    .sh-item:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-3px);
+    }
+
+    .sh-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .sh-label {
+      font-size: .82rem;
+      color: var(--text-2);
+      margin-top: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: FEATURES
+    ═══════════════════════════════════════════════ */
+    .features-header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feat-card {
+      padding: 28px 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      transition: all .35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feat-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(133, 225, 237, .05), transparent);
+      opacity: 0;
+      transition: opacity .3s;
+    }
+
+    .feat-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-6px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .5);
+    }
+
+    .feat-card:hover::before {
+      opacity: 1;
+    }
+
+    .feat-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feat-desc {
+      font-size: .875rem;
+      color: var(--text-2);
+      line-height: 1.6;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: DIFFERENTIALS (agents)
+    ═══════════════════════════════════════════════ */
+    .agents-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+    }
+
+    .agent-card {
+      padding: 32px 28px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      transition: all .35s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .agent-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-5px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .55);
+    }
+
+    .agent-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      background: rgba(133, 225, 237, .1);
+      border: 1px solid rgba(133, 225, 237, .2);
+      border-radius: 50px;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+      margin-bottom: 16px;
+    }
+
+    .agent-name {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .agent-desc {
+      font-size: .9rem;
+      color: var(--text-2);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .agent-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .agent-features li {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: .85rem;
+      color: var(--text-2);
+    }
+
+    .agent-features li::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: IMPACT / STATS
+    ═══════════════════════════════════════════════ */
+    .stats-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+
+    .stat-card {
+      padding: 28px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      text-align: center;
+      transition: all .35s ease;
+    }
+
+    .stat-card:hover {
+      border-color: var(--border-bright);
+      transform: scale(1.04);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, .4);
+    }
+
+    .stat-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .stat-name {
+      font-size: .85rem;
+      color: var(--text-2);
+      font-weight: 500;
+    }
+
+    .comparison-strip {
+      display: grid;
+      grid-template-columns: auto 1fr 1fr;
+      gap: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .cs-header {
+      display: contents;
+    }
+
+    .cs-header>* {
+      padding: 14px 20px;
+      font-weight: 700;
+      font-size: .85rem;
+      background: rgba(133, 225, 237, .05);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cs-header .cs-label {
+      color: var(--text-3);
+    }
+
+    .cs-header .cs-comp {
+      color: var(--text-2);
+      text-align: center;
+    }
+
+    .cs-header .cs-bw {
+      color: var(--cyan);
+      text-align: center;
+    }
+
+    .cs-row {
+      display: contents;
+    }
+
+    .cs-row>* {
+      padding: 13px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: .88rem;
+      transition: background .2s;
+    }
+
+    .cs-row:last-child>* {
+      border-bottom: none;
+    }
+
+    .cs-row:hover>* {
+      background: rgba(133, 225, 237, .02);
+    }
+
+    .cs-label {
+      color: var(--text-2);
+      font-weight: 600;
+    }
+
+    .cs-comp {
+      text-align: center;
+      color: #ff7070;
+    }
+
+    .cs-bw {
+      text-align: center;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: IMPLEMENTATION
+    ═══════════════════════════════════════════════ */
+    .impl-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .impl-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+      position: relative;
+    }
+
+    .impl-grid::before {
+      content: '';
+      position: absolute;
+      top: 46px;
+      left: 12%;
+      right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border-bright), var(--border-bright), transparent);
+      pointer-events: none;
+    }
+
+    .impl-step {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 0 16px;
+    }
+
+    .impl-number {
+      width: 44px;
+      height: 44px;
+      background: var(--bg-2);
+      border: 2px solid var(--cyan);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      color: var(--cyan);
+      font-size: 1rem;
+      margin-bottom: 20px;
+      position: relative;
+      z-index: 2;
+      transition: all .3s ease;
+    }
+
+    .impl-step:hover .impl-number {
+      background: var(--cyan);
+      color: var(--black);
+      box-shadow: 0 0 24px rgba(133, 225, 237, .3);
+    }
+
+    .impl-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: .95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .impl-desc {
+      font-size: .82rem;
+      color: var(--text-2);
+      line-height: 1.5;
+    }
+
+    .tech-strip {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 44px;
+    }
+
+    .tech-tag {
+      padding: 8px 16px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--text-2);
+      transition: all .25s ease;
+    }
+
+    .tech-tag:hover {
+      border-color: var(--border-bright);
+      color: var(--cyan);
+      background: rgba(133, 225, 237, .05);
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: PRICING
+    ═══════════════════════════════════════════════ */
+    .pricing-header {
+      text-align: center;
+      margin-bottom: 44px;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .pricing-card {
+      padding: 32px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      text-align: center;
+      transition: all .35s ease;
+      position: relative;
+    }
+
+    .pricing-card.featured {
+      background: linear-gradient(160deg, rgba(0, 109, 163, .18), rgba(133, 225, 237, .06));
+      border-color: rgba(133, 225, 237, .28);
+      box-shadow: 0 0 60px rgba(133, 225, 237, .08), var(--shadow-card);
+      transform: scale(1.04);
+    }
+
+    .pricing-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-6px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, .5);
+    }
+
+    .pricing-card.featured:hover {
+      transform: scale(1.04) translateY(-6px);
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 16px;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      border-radius: 50px;
+      font-size: .72rem;
+      font-weight: 800;
+      color: var(--black);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .pricing-tier {
+      font-size: .8rem;
+      font-weight: 700;
+      color: var(--text-3);
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .pricing-amount {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--cyan);
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .pricing-period {
+      font-size: .85rem;
+      color: var(--text-3);
+      margin-bottom: 24px;
+    }
+
+    .pricing-divider {
+      height: 1px;
+      background: var(--border);
+      margin-bottom: 20px;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .pricing-features li {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      font-size: .87rem;
+      color: var(--text-2);
+    }
+
+    .pricing-features li .check {
+      color: var(--cyan);
+      font-size: .95rem;
+    }
+
+    /* ═══════════════════════════════════════════════
+       SLIDE: CTA
+    ═══════════════════════════════════════════════ */
+    #cta .slide-inner {
+      text-align: center;
+    }
+
+    .cta-glow {
+      position: absolute;
+      width: 700px;
+      height: 400px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(ellipse, rgba(0, 109, 163, .16) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .cta-box {
+      max-width: 720px;
+      margin: 0 auto 56px;
+      padding: 52px 40px;
+      background: linear-gradient(135deg, rgba(0, 109, 163, .12), rgba(133, 225, 237, .05));
+      border: 1px solid rgba(133, 225, 237, .18);
+      border-radius: 24px;
+    }
+
+    .cta-btns {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+
+    .trust-row {
+      display: flex;
+      gap: 32px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 40px;
+    }
+
+    .trust-item {
+      text-align: center;
+    }
+
+    .trust-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--cyan);
+    }
+
+    .trust-lbl {
+      font-size: .8rem;
+      color: var(--text-3);
+      margin-top: 3px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       NAVIGATION BAR
+    ═══════════════════════════════════════════════ */
+    .nav-bar {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: rgba(8, 13, 20, .92);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 10px 20px;
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      z-index: 1000;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, .5);
+    }
+
+    .nav-dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(133, 225, 237, .2);
+      cursor: pointer;
+      transition: all .3s var(--ease);
+    }
+
+    .dot.active {
+      background: var(--cyan);
+      width: 24px;
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(133, 225, 237, .4);
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-3);
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-family: 'Inter', sans-serif;
+      font-size: .75rem;
+      font-weight: 700;
+      transition: all .2s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-btn:hover {
+      color: var(--cyan);
+      background: rgba(133, 225, 237, .07);
+    }
+
+    .slide-counter {
+      font-size: .75rem;
+      color: var(--text-3);
+      font-weight: 600;
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .slide-counter span {
+      color: var(--cyan);
+    }
+
+    /* ═══════════════════════════════════════════════
+       KEYBOARD HINT
+    ═══════════════════════════════════════════════ */
+    .kb-hint {
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      font-size: .72rem;
+      color: var(--text-3);
+      letter-spacing: .06em;
+      z-index: 100;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .kb-key {
+      padding: 2px 7px;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid rgba(255, 255, 255, .1);
+      border-radius: 4px;
+      font-size: .68rem;
+    }
+
+    /* ═══════════════════════════════════════════════
+       RESPONSIVE
+    ═══════════════════════════════════════════════ */
+    @media (max-width:900px) {
+      .slide {
+        padding: 25px 4vw 150px;
+        overflow-y: auto;
+      }
+
+      .problem-layout {
+        grid-template-columns: 1fr;
+        gap: 32px;
+      }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .agents-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .pricing-card.featured {
+        transform: scale(1);
+      }
+
+      .impl-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 24px;
+      }
+
+      .impl-grid::before {
+        display: none;
+      }
+
+      .solution-highlight {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width:600px) {
+      .slide {
+        padding: 20px 4vw 140px;
+      }
+
+      .slide-inner {
+        max-width: 100%;
+      }
+
+      .hero-logos {
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .logo-sep {
+        display: none;
+      }
+
+      .hero-cta {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .hero-meta {
+        gap: 20px;
+      }
+
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .impl-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .solution-highlight {
+        grid-template-columns: 1fr;
+      }
+
+      .flow-diagram {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .flow-connector {
+        transform: rotate(90deg);
+      }
+
+      .flow-node {
+        max-width: 200px;
+        width: 100%;
+      }
+
+      .comparison-strip {
+        font-size: .8rem;
+      }
+
+      .kb-hint {
+        display: none;
+      }
+    }
+
+    @media (max-width:480px) {
+      .slide {
+        padding: 15px 3vw 130px;
+      }
+
+      .display {
+        font-size: clamp(1.8rem, 4vw, 2.6rem);
+      }
+
+      .heading {
+        font-size: clamp(1.2rem, 2.5vw, 1.8rem);
+      }
+
+      .heading-sm {
+        font-size: clamp(1rem, 1.8vw, 1.2rem);
+      }
+
+      .body {
+        font-size: clamp(.85rem, 1vw, .95rem);
+      }
+
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+
+      .btn {
+        padding: 10px 24px;
+        font-size: .85rem;
+      }
+    }
+
+    /* ═══════════════════════════════════════════════
+       SCROLL BARS (minimal)
+    ═══════════════════════════════════════════════ */
+    .slide::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .slide::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .slide::-webkit-scrollbar-thumb {
+      background: rgba(133, 225, 237, .15);
+      border-radius: 4px;
+    }
+
+    /* ═══════════════════════════════════════════════
+       MOUSE CURSOR GLOW
+    ═══════════════════════════════════════════════ */
+    #cursor-glow {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(133, 225, 237, .04) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      transition: transform .12s ease;
+      will-change: transform;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- CURSOR GLOW -->
+  <div id="cursor-glow"></div>
+
+  <!-- AMBIENT BG -->
+  <canvas id="bg-canvas"></canvas>
+  <div class="grid-overlay"></div>
+
+  <!-- ============================================================
+       DECK
+  ============================================================ -->
+  <div class="deck" id="deck">
+
+    <!-- AMBIENT ORBS (shared) -->
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+
+    <!-- ── SLIDE 1: HERO ── -->
+    <div class="slide active" id="hero">
+      <div class="slide-inner">
+        <div class="hero-logos">
+          <img src="img/logo-nome.png" alt="BlackWolves.AI" class="hero-logo" onerror="this.style.display='none'">
+          <div class="logo-sep"></div>
+          <img src="img/logo-lobo.png" alt="BlackWolves" class="hero-logo" onerror="this.style.display='none'">
+        </div>
+        <div class="pill hero-eyebrow"><span class="pill-dot"></span>Apresentação Exclusiva — IEADA Tiradentes</div>
+        <h1 class="display hero-title">O Fim dos Avisos<br>Intermináveis</h1>
+        <p class="body hero-body">
+          Como a IEADA Tiradentes vai recuperar 15 minutos preciosos de culto por semana com Inteligência Artificial no WhatsApp.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" onclick="goTo(1)">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <polygon points="5,3 19,12 5,21" />
+            </svg>
+            Ver a Solução
+          </button>
+          <button class="btn btn-ghost" onclick="goTo(7)">
+            Investimento
+            <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <polyline points="9,18 15,12 9,6" />
+            </svg>
+          </button>
+        </div>
+        <div class="hero-meta">
+          <div class="meta-item">
+            <div class="meta-value">15</div>
+            <div class="meta-label">Min economizados por culto</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-value">24/7</div>
+            <div class="meta-label">Atendimento Contínuo</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-value">100%</div>
+            <div class="meta-label">Via WhatsApp</div>
+          </div>
+          <div class="meta-item">
+            <div class="meta-value">TES</div>
+            <div class="meta-label">Assistente Virtual</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 2: PROBLEMA ── -->
+    <div class="slide" id="problem">
+      <div class="slide-inner">
+        <div class="pill"><span class="pill-dot"></span>A Realidade da Nossa Igreja</div>
+        <div class="problem-layout">
+          <div>
+            <h2 class="heading" style="margin-bottom:16px;">10 a 15 minutos de avisos. Todo domingo.</h2>
+            <p class="body" style="margin-bottom:28px;">A liderança responde as mesmas perguntas dezenas de vezes por semana — no almoço, à noite, nos fins de semana. E o culto perde tempo precioso em avisos que poderiam chegar pelo celular.</p>
+            <div class="big-stat">
+              <div class="big-stat-num">15min</div>
+              <div class="big-stat-lbl">de avisos toda semana que poderiam ser consultados pelo WhatsApp a qualquer hora</div>
+            </div>
+          </div>
+          <div>
+            <div class="issue-list">
+              <div class="issue-item">
+                <div class="issue-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="issue-title">Culto interrompido toda semana</div>
+                  <div class="issue-desc">10 a 15 minutos de avisos enquanto membros perdem a atenção e olham para o celular</div>
+                </div>
+              </div>
+              <div class="issue-item">
+                <div class="issue-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="issue-title">Grupo de WhatsApp criado e abandonado</div>
+                  <div class="issue-desc">A IEADA já tentou resolver com grupo — ninguém lia, ninguém atualizava, não funcionou</div>
+                </div>
+              </div>
+              <div class="issue-item">
+                <div class="issue-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="issue-title">Liderança sem hora de descanso</div>
+                  <div class="issue-desc">Mensagens nos fins de semana, feriados e madrugadas — sempre as mesmas perguntas</div>
+                </div>
+              </div>
+              <div class="issue-item">
+                <div class="issue-icon">
+                  <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" />
+                    <line x1="12" y1="8" x2="12" y2="12" />
+                    <line x1="12" y1="16" x2="12.01" y2="16" />
+                  </svg>
+                </div>
+                <div>
+                  <div class="issue-title">Conflito nos bastidores do som</div>
+                  <div class="issue-desc">Ensaios marcados de última hora, choques de horário — um problema silencioso que só a equipe de som sofria</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 3: SOLUÇÃO ── -->
+    <div class="slide" id="solution">
+      <div class="slide-inner">
+        <div class="solution-header">
+          <div class="pill"><span class="pill-dot"></span>A Resposta</div>
+          <h2 class="heading" style="margin-bottom:12px;">Conheça o Tes — O Assistente Virtual da IEADA</h2>
+          <p class="body" style="max-width:600px;margin:0 auto;">O Tes é uma Inteligência Artificial no WhatsApp criada especialmente para a IEADA Tiradentes. Atende membros 24 horas por dia, organiza a agenda e libera a liderança para o que realmente importa.</p>
+        </div>
+
+        <div class="flow-diagram">
+          <div class="flow-node">
+            <div class="flow-node-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div class="flow-node-label">Membro</div>
+            <div class="flow-node-sub">Envia mensagem no WhatsApp</div>
+          </div>
+          <div class="flow-connector">
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-node-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <div class="flow-node-label">TES</div>
+            <div class="flow-node-sub">Entende a intenção</div>
+          </div>
+          <div class="flow-connector">
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-node-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <ellipse cx="12" cy="5" rx="9" ry="3" />
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+              </svg>
+            </div>
+            <div class="flow-node-label">Google Calendar</div>
+            <div class="flow-node-sub">Consulta a agenda</div>
+          </div>
+          <div class="flow-connector">
+            <div class="flow-line"></div>
+          </div>
+          <div class="flow-node">
+            <div class="flow-node-icon">
+              <svg width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <div class="flow-node-label">Resposta</div>
+            <div class="flow-node-sub">Em segundos, 24h por dia</div>
+          </div>
+        </div>
+
+        <div class="solution-highlight">
+          <div class="sh-item">
+            <div class="sh-value">2 min</div>
+            <div class="sh-label">QR Code no telão substitui 15 min de avisos</div>
+          </div>
+          <div class="sh-item">
+            <div class="sh-value">Simples</div>
+            <div class="sh-label">Só o WhatsApp que todos já usam</div>
+          </div>
+          <div class="sh-item">
+            <div class="sh-value">Já pronto</div>
+            <div class="sh-label">O Tes já está funcionando agora</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 4: AGENTES / DIFERENCIAIS ── -->
+    <div class="slide" id="agents">
+      <div class="slide-inner">
+        <div style="margin-bottom:36px;">
+          <div class="pill"><span class="pill-dot"></span>O que o Tes faz</div>
+          <h2 class="heading">Um Assistente, Dois Perfis</h2>
+          <div class="divider"></div>
+          <p class="body">O Tes identifica automaticamente se é membro ou liderança e age de forma diferente para cada um.</p>
+        </div>
+        <div class="agents-layout">
+          <div class="agent-card">
+            <div class="agent-badge">Para Membros</div>
+            <div class="agent-name">Consulta e Informação</div>
+            <div class="agent-desc">Qualquer membro consulta a programação a qualquer hora, sem precisar perguntar para a liderança ou esperar o próximo culto.</div>
+            <ul class="agent-features">
+              <li>Horários de cultos e programações da semana</li>
+              <li>Eventos especiais com todos os detalhes</li>
+              <li>Contatos da liderança por departamento</li>
+              <li>Cardápio do café da manhã do domingo</li>
+              <li>Atendimento 24h, 7 dias por semana</li>
+            </ul>
+          </div>
+          <div class="agent-card">
+            <div class="agent-badge">Para Liderança</div>
+            <div class="agent-name">Gestão e Agendamento</div>
+            <div class="agent-desc">Líderes autorizados gerenciam toda a agenda da igreja pelo próprio WhatsApp — sem planilhas, sem ligações, sem confusão.</div>
+            <ul class="agent-features">
+              <li>Cadastra eventos e acampamentos pelo WhatsApp</li>
+              <li>Agenda ensaios em calendário privado separado</li>
+              <li>Regra de antecedência mínima para ensaios</li>
+              <li>Integração automática com Google Calendar</li>
+              <li>Acesso exclusivo por número verificado</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 5: FEATURES ── -->
+    <div class="slide" id="features">
+      <div class="slide-inner">
+        <div class="features-header">
+          <div class="pill"><span class="pill-dot"></span>Benefícios Reais</div>
+          <h2 class="heading">O que muda na prática</h2>
+        </div>
+        <div class="features-grid">
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+            </div>
+            <div class="feat-title">Culto mais espiritual</div>
+            <div class="feat-desc">Sem avisos intermináveis. 2 minutos de QR Code no telão substituem 15 minutos de comunicados toda semana.</div>
+          </div>
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <line x1="8" y1="21" x2="16" y2="21" />
+                <line x1="12" y1="17" x2="12" y2="21" />
+              </svg>
+            </div>
+            <div class="feat-title">Programação sempre atualizada</div>
+            <div class="feat-desc">A liderança cadastra eventos pelo WhatsApp e todos os membros têm acesso imediato, 24h por dia.</div>
+          </div>
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+              </svg>
+            </div>
+            <div class="feat-title">Google Calendar integrado</div>
+            <div class="feat-desc">Todos os eventos cadastrados aparecem automaticamente na agenda da IEADA em tempo real.</div>
+          </div>
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13.6 19.79 19.79 0 0 1 1.59 5c-.01-1.1.84-2 1.93-2.01h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 10.1a16 16 0 0 0 6 6l.87-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 21.73 17.5z" />
+              </svg>
+            </div>
+            <div class="feat-title">Liderança no controle</div>
+            <div class="feat-desc">Somente números da liderança podem cadastrar eventos. Segurança real por verificação de número.</div>
+          </div>
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+            </div>
+            <div class="feat-title">Ensaios sem conflito</div>
+            <div class="feat-desc">Agenda privada exclusiva para o ministério de som. Regra de 1 dia de antecedência automática.</div>
+          </div>
+          <div class="feat-card">
+            <div class="icon-box">
+              <svg width="22" height="22" fill="none" stroke="var(--cyan)" stroke-width="2" viewBox="0 0 24 24">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
+            </div>
+            <div class="feat-title">Sem limite de membros</div>
+            <div class="feat-desc">Toda a congregação pode usar simultaneamente. Quanto mais membros, mais valor o Tes gera.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 6: IMPACTO / RESULTADOS ── -->
+    <div class="slide" id="impact">
+      <div class="slide-inner">
+        <div class="stats-header">
+          <div class="pill"><span class="pill-dot"></span>Antes e Depois</div>
+          <h2 class="heading">A transformação real</h2>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-value">15→2</div>
+            <div class="stat-name">Minutos de avisos no culto</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">24h</div>
+            <div class="stat-name">Disponível sem intervenção humana</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">∞</div>
+            <div class="stat-name">Membros atendidos simultaneamente</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value">< 5s</div>
+            <div class="stat-name">Tempo médio de resposta</div>
+          </div>
+        </div>
+
+        <div style="margin-top:8px;">
+          <p class="label" style="margin-bottom:14px; text-align:center;">Antes do Tes vs Depois do Tes</p>
+          <div class="comparison-strip">
+            <div class="cs-header">
+              <div class="cs-label" style="font-size:.8rem;color:var(--text-3);">Situação</div>
+              <div class="cs-comp" style="font-weight:700;font-size:.85rem;">Antes ❌</div>
+              <div class="cs-bw" style="font-weight:700;font-size:.85rem;">Com o Tes ✅</div>
+            </div>
+            <div class="cs-row">
+              <div class="cs-label">Avisos no culto</div>
+              <div class="cs-comp">10–15 min toda semana</div>
+              <div class="cs-bw">2 min de QR Code</div>
+            </div>
+            <div class="cs-row">
+              <div class="cs-label">Programação</div>
+              <div class="cs-comp">Grupo de WhatsApp abandonado</div>
+              <div class="cs-bw">IA disponível 24h</div>
+            </div>
+            <div class="cs-row">
+              <div class="cs-label">Ensaios de som</div>
+              <div class="cs-comp">Conflitos de horário constantes</div>
+              <div class="cs-bw">Agenda privada organizada</div>
+            </div>
+            <div class="cs-row">
+              <div class="cs-label">Liderança</div>
+              <div class="cs-comp">Respondendo no fim de semana</div>
+              <div class="cs-bw">Descansando — o Tes responde</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 7: IMPLEMENTAÇÃO + TECNOLOGIAS ── -->
+    <div class="slide" id="implementation">
+      <div class="slide-inner">
+        <div class="impl-header">
+          <div class="pill"><span class="pill-dot"></span>Como Ativar o Tes</div>
+          <h2 class="heading">Do Zero ao Ar em Dias</h2>
+          <p class="body" style="margin-top:8px; max-width:560px; margin-left:auto; margin-right:auto;">O Tes já está pronto. Basta a aprovação da liderança para ativar oficialmente para toda a IEADA.</p>
+        </div>
+
+        <div class="impl-grid">
+          <div class="impl-step">
+            <div class="impl-number">1</div>
+            <div class="impl-title">Aprovação</div>
+            <div class="impl-desc">Liderança autoriza e o Tes é ativado imediatamente para toda a família da IEADA</div>
+          </div>
+          <div class="impl-step">
+            <div class="impl-number">2</div>
+            <div class="impl-title">QR Code no Telão</div>
+            <div class="impl-desc">No próximo culto, QR Code aparece no telão por 2 minutos — cada membro conectado para sempre</div>
+          </div>
+          <div class="impl-step">
+            <div class="impl-number">3</div>
+            <div class="impl-title">Treinamento</div>
+            <div class="impl-desc">Mateus treina cada líder pessoalmente — como cadastrar eventos, ensaios e gerenciar a agenda</div>
+          </div>
+          <div class="impl-step">
+            <div class="impl-number">4</div>
+            <div class="impl-title">Expansão</div>
+            <div class="impl-desc">Lembretes automáticos, aniversariantes, pedidos de oração e muito mais no futuro</div>
+          </div>
+        </div>
+
+          <div class="tech-strip">
+            <div class="tech-tag">WhatsApp Business</div>
+            <div class="tech-tag">IA Generativa</div>
+            <div class="tech-tag">Google Calendar</div>
+            <div class="tech-tag">Disponível 24h</div>
+            <div class="tech-tag">Agenda Privada</div>
+            <div class="tech-tag">Sem App Extra</div>
+            <div class="tech-tag">Treinamento Incluído</div>
+            <div class="tech-tag">Suporte Contínuo</div>
+          </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 8: PREÇOS ── -->
+    <div class="slide" id="pricing">
+      <div class="slide-inner">
+        <div class="pricing-header">
+          <div class="pill"><span class="pill-dot"></span>Investimento</div>
+          <h2 class="heading">R$16,60 por dia. O culto de volta ao que importa.</h2>
+          <p class="body" style="margin-top:8px;">Tudo incluído. Sem surpresas. Sem taxas extras.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="pricing-card">
+            <div class="pricing-tier">Funcionário para atender</div>
+            <div class="pricing-amount" style="font-size:2rem;">R$ 1.500+</div>
+            <div class="pricing-period">/ mês — apenas horário comercial</div>
+            <div class="pricing-divider"></div>
+            <ul class="pricing-features">
+              <li><span class="check">✗</span> Só responde em horário comercial</li>
+              <li><span class="check">✗</span> Férias e folgas</li>
+              <li><span class="check">✗</span> Cansa e fica impaciente</li>
+              <li><span class="check">✗</span> Não integra com calendário</li>
+              <li><span class="check">✗</span> Não gerencia ensaios</li>
+            </ul>
+            <button class="btn btn-ghost" style="width:100%;">Não recomendado</button>
+          </div>
+
+          <div class="pricing-card featured">
+            <div class="popular-tag">Escolha Certa</div>
+            <div class="pricing-tier">Tes — IEADA Tiradentes</div>
+            <div class="pricing-amount">R$ 500</div>
+            <div class="pricing-period">/ mês = R$16,60 por dia</div>
+            <div class="pricing-divider"></div>
+            <ul class="pricing-features">
+              <li><span class="check">✓</span> Tes ativo 24h no WhatsApp</li>
+              <li><span class="check">✓</span> Google Calendar integrado</li>
+              <li><span class="check">✓</span> Agenda privada de ensaios</li>
+              <li><span class="check">✓</span> Liderança gerencia pelo WhatsApp</li>
+              <li><span class="check">✓</span> Sem limite de membros</li>
+              <li><span class="check">✓</span> Treinamento da liderança incluído</li>
+              <li><span class="check">✓</span> Suporte técnico contínuo</li>
+            </ul>
+            <button class="btn btn-primary" style="width:100%;" onclick="window.open('https://wa.me/556292883323','_blank')">Contratar Agora</button>
+          </div>
+
+          <div class="pricing-card">
+            <div class="pricing-tier">Grupo de WhatsApp</div>
+            <div class="pricing-amount" style="font-size:2rem;">Grátis</div>
+            <div class="pricing-period">e já foi tentado antes</div>
+            <div class="pricing-divider"></div>
+            <ul class="pricing-features">
+              <li><span class="check">✗</span> Ninguém lia</li>
+              <li><span class="check">✗</span> Ninguém atualizava</li>
+              <li><span class="check">✗</span> Abandonado em semanas</li>
+              <li><span class="check">✗</span> Sem organização</li>
+              <li><span class="check">✗</span> Não funciona</li>
+            </ul>
+            <button class="btn btn-ghost" style="width:100%;">Já foi tentado</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SLIDE 9: CTA FINAL ── -->
+    <div class="slide" id="cta">
+      <div class="cta-glow"></div>
+      <div class="slide-inner">
+        <div class="cta-content">
+          <div class="cta-box">
+            <div class="pill" style="justify-content:center;"><span class="pill-dot"></span>Próximo Passo</div>
+            <h2 class="heading" style="font-size:clamp(2rem,4vw,3.2rem); margin-bottom:16px;">
+              O Tes já existe.<br>Basta sua aprovação.
+            </h2>
+            <p class="body" style="max-width:520px; margin:0 auto;">
+              O assistente virtual da IEADA Tiradentes está pronto e funcionando. A Paz do Senhor — que o Tes sirva à nossa família com amor e tecnologia. 🙏
+            </p>
+            <div class="cta-btns">
+              <button class="btn btn-primary" onclick="window.open('https://wa.me/556292883323','_blank')">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                Falar com Mateus
+              </button>
+              <button class="btn btn-ghost" onclick="goTo(0)">
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <polyline points="15,18 9,12 15,6" />
+                </svg>
+                Ver Apresentação
+              </button>
+            </div>
+          </div>
+
+          <div class="trust-row">
+            <div class="trust-item">
+              <div class="trust-num">TES</div>
+              <div class="trust-lbl">Assistente Virtual</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-num">24/7</div>
+              <div class="trust-lbl">Sempre disponível</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-num">R$500</div>
+              <div class="trust-lbl">Por mês tudo incluído</div>
+            </div>
+            <div class="trust-item">
+              <div class="trust-num">🙏</div>
+              <div class="trust-lbl">Feito com amor</div>
+            </div>
+          </div>
+
+          <div style="margin-top:44px; text-align:center;">
+            <img src="img/logo-lobo.png" alt="BlackWolves.AI" style="height:48px; opacity:.5; filter:grayscale(1);" onerror="this.style.display='none'">
+            <div style="font-size:.78rem; color:var(--text-3); margin-top:10px; letter-spacing:.08em; text-transform:uppercase;">BlackWolves.AI — Desenvolvido por Mateus Vinícius · Anápolis, GO</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /deck -->
+
+  <!-- NAVIGATION -->
+  <nav class="nav-bar" aria-label="Navegação de slides">
+    <button class="nav-btn" id="btn-prev" aria-label="Slide anterior">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <polyline points="15,18 9,12 15,6" />
+      </svg>
+      Anterior
+    </button>
+    <div class="nav-dots" id="dots"></div>
+    <span class="slide-counter"><span id="cur">1</span> / <span id="tot">9</span></span>
+    <button class="nav-btn" id="btn-next" aria-label="Próximo slide">
+      Próximo
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <polyline points="9,18 15,12 9,6" />
+      </svg>
+    </button>
+  </nav>
+
+  <div class="kb-hint">
+    <span class="kb-key">←</span>
+    <span class="kb-key">→</span>
+    <span style="margin-left:4px;">para navegar</span>
+  </div>
+
+  <!-- ============================================================
+       SCRIPTS
+  ============================================================ -->
+  <script>
+    /* ── DECK ENGINE ── */
+    const slides = [...document.querySelectorAll('.slide')];
+    const total = slides.length;
+    let current = 0;
+    let busy = false;
+
+    const dotsEl = document.getElementById('dots');
+    const curEl = document.getElementById('cur');
+    document.getElementById('tot').textContent = total;
+
+    // Build dots
+    slides.forEach((_, i) => {
+      const d = document.createElement('div');
+      d.className = 'dot' + (i === 0 ? ' active' : '');
+      d.addEventListener('click', () => goTo(i));
+      dotsEl.appendChild(d);
+    });
+
+    function goTo(n) {
+      if (busy || n === current) return;
+      busy = true;
+      const prev = current;
+      current = ((n % total) + total) % total;
+
+      slides[prev].classList.remove('active');
+      slides[prev].classList.add('leaving');
+      setTimeout(() => slides[prev].classList.remove('leaving'), 700);
+
+      slides[current].classList.add('active');
+
+      dotsEl.children[prev].classList.remove('active');
+      dotsEl.children[current].classList.add('active');
+      curEl.textContent = current + 1;
+
+      setTimeout(() => { busy = false; }, 720);
+    }
+
+    document.getElementById('btn-next').addEventListener('click', () => goTo(current + 1));
+    document.getElementById('btn-prev').addEventListener('click', () => goTo(current - 1));
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(current - 1); }
+    });
+
+    // Wheel nav (debounced)
+    let wheelTimer;
+    document.addEventListener('wheel', e => {
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => {
+        if (e.deltaY > 0) goTo(current + 1);
+        else goTo(current - 1);
+      }, 80);
+    }, { passive: true });
+
+    // Touch swipe
+    let tx0 = 0;
+    document.addEventListener('touchstart', e => { tx0 = e.changedTouches[0].clientX; });
+    document.addEventListener('touchend', e => {
+      const dx = tx0 - e.changedTouches[0].clientX;
+      if (dx > 50) goTo(current + 1);
+      if (dx < -50) goTo(current - 1);
+    });
+
+    /* ── CURSOR GLOW ── */
+    const glow = document.getElementById('cursor-glow');
+    document.addEventListener('mousemove', e => {
+      glow.style.left = e.clientX + 'px';
+      glow.style.top = e.clientY + 'px';
+    });
+
+    /* ── PARTICLE CANVAS ── */
+    (function initCanvas() {
+      const canvas = document.getElementById('bg-canvas');
+      const ctx = canvas.getContext('2d');
+      let W, H, particles = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      class Particle {
+        constructor() { this.reset(true); }
+        reset(init) {
+          this.x = Math.random() * W;
+          this.y = init ? Math.random() * H : H + 10;
+          this.r = Math.random() * 1.2 + .3;
+          this.vx = (Math.random() - .5) * .18;
+          this.vy = -(Math.random() * .4 + .1);
+          this.a = Math.random() * .4 + .1;
+        }
+        update() {
+          this.x += this.vx; this.y += this.vy;
+          if (this.y < -10) this.reset(false);
+        }
+        draw() {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(133,225,237,${this.a})`;
+          ctx.fill();
+        }
+      }
+
+      function init() {
+        resize();
+        particles = Array.from({ length: 80 }, () => new Particle());
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(loop);
+      }
+
+      window.addEventListener('resize', resize);
+      init(); loop();
+    })();
+  </script>
+</body>
+
+</html>
